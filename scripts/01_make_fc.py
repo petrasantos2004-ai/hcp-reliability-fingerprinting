@@ -2,7 +2,7 @@ import os
 import subprocess
 import pandas as pd
 
-WB = r"C:\Users\petra\Downloads\workbench-windows64-v2.1.0\workbench\bin_windows64\wb_command.exe"
+WB = os.environ.get("WB_COMMAND", "wb_command")
 AUDIT_CSV = r"hcp_run_audit.csv"
 
 df = pd.read_csv(AUDIT_CSV)

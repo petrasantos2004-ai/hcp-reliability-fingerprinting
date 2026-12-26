@@ -1,43 +1,52 @@
-# HCP rs-fMRI Reliability + Fingerprinting Pipeline
+# Test-retest reliability and fingerprinting of resting-state fMRI
 
-This repo contains scripts to:
-1) audit HCP rs-fMRI test/retest files,
-2) parcellate dtseries -> ptseries (Glasser 360),
-3) compute FC and extract features (edges + nodal strength),
-4) compute ICC(3,1) test–retest reliability,
-5) run connectome fingerprinting using all edges vs reliability-selected subsets.
+How stable is a person's functional connectivity between two scans, and does keeping only the most stable connections make it easier to recognise them? This project looks at both questions in the Human Connectome Project (HCP) Young Adult test-retest data. It started as an independent study at Tulane University on quality control and harmonization of neuroimaging data.
 
-## Data (not included)
-HCP data are not included. Scripts assume local folders like:
+## Method
 
-- `C:\Users\petra\Downloads\results\...` (test)
-- `C:\Users\petra\Downloads\results_r\...` (retest)
+1. Parcellate the ICA-FIX denoised scans with the Glasser atlas (360 regions) in Connectome Workbench
+2. Correlate every pair of regions and apply Fisher's z (64,620 connections per scan)
+3. Measure the reliability of each connection across test and retest with the intraclass correlation (ICC)
+4. Match each test scan to a retest scan (connectome fingerprinting), with all connections and with the most reliable ones
 
-## External dependency
-Connectome Workbench (`wb_command`) is required for parcellation and FC correlation steps.
+## Results (24 subjects)
 
-## Run order
-From the repo root:
+| Run | Mean edge ICC | Matching accuracy, all connections |
+|---|---|---|
+| REST1 LR | 0.28 | 75% |
+| REST1 RL | 0.27 | 71% |
+| REST2 LR | 0.33 | 96% |
+| REST2 RL | 0.29 | 71% |
 
-1. Audit:
-   - `python scripts/00_audit_runs.py`  -> creates `hcp_run_audit.csv`
+Reliability varies a lot from one connection to another. Matching improves to 96-100% with the most reliable connections.
 
-2. Parcellation (dtseries -> ptseries):
-   - `python scripts/01_parcellation.py`
+![ICC threshold sweep](results/icc_threshold_sweep_by_run.png)
 
-3. FC:
-   - `python scripts/02_make_fc.py`
+**How to read that improvement:** the reliable connections were chosen on the same 24 subjects used for the matching, and the cut-off shown as best was picked afterwards. The gain is therefore optimistic, and needs checking on subjects who were not used for the selection.
 
-4. Features:
-   - `python scripts/03_make_features.py` -> creates `features_index.csv`
+## Data
 
-5. ICC:
-   - `python scripts/04_icc.py` -> outputs in `ICC_outputs/`
+HCP data are not included. They are available from [ConnectomeDB](https://db.humanconnectome.org) after accepting the data use terms.
 
-6. Fingerprinting:
-   - `python scripts/05_fingerprinting.py` -> `fingerprinting_results.csv`
+## Running it
 
-## Python environment
-Install requirements:
 ```bash
 pip install -r requirements.txt
+export HCP_TEST_DIR=/path/to/test
+export HCP_RETEST_DIR=/path/to/retest
+export HCP_SUBJECTS=subjects.txt       # one subject ID per line
+export GLASSER_DLABEL=/path/to/glasser.dlabel.nii
+export WB_COMMAND=wb_command
+
+python scripts/audit_hcp_runs.py      # which runs are there
+python scripts/parcellate_hcp.py      # dense time series to 360 regions
+python scripts/01_make_fc.py
+python scripts/02_make_features.py
+python scripts/05_full_analysis.py    # the results above
+```
+
+`03_icc.py` and `04_fingerprinting.py` are an earlier version that pairs test REST1 with retest REST2.
+
+## Author
+
+Petra Dos Santos

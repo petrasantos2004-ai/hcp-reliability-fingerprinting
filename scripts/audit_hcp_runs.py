@@ -4,21 +4,18 @@ import pandas as pd
 # -------------------------
 # LISTA DE SUJEITOS (24)
 # -------------------------
-subjects = [
-    "103818", "105923", "111312", "114823", "115320", "122317",
-    "125525", "130518", "135528", "137128", "139839", "143325",
-    "144226", "146129", "149337", "149741", "151526", "158035",
-    "169343", "172332", "175439", "177746", "185442", "187547"
-]
+# one HCP subject ID per line; the list is not shared in this repository
+with open(os.environ.get("HCP_SUBJECTS", "subjects.txt")) as f:
+    subjects = [line.strip() for line in f if line.strip()]
 
 # -------------------------
 # BASE PATHS
 # -------------------------
-BASE_TEST = r"C:\Users\petra\Downloads\results"
-BASE_RETEST = r"C:\Users\petra\Downloads\results_r"
+BASE_TEST = os.environ.get("HCP_TEST_DIR", "results")
+BASE_RETEST = os.environ.get("HCP_RETEST_DIR", "results_r")
 
 # -------------------------
-# RUNS A VERIFICAR
+# RUNS TO CHECK
 # -------------------------
 runs = [
     ("REST1", "LR"),

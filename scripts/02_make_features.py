@@ -11,7 +11,7 @@ index_rows = []
 fails = []
 
 def fisher_z(r):
-    # evitar inf em r=±1
+    # avoid inf at r=±1
     r = np.clip(r, -0.999999, 0.999999)
     return np.arctanh(r)
 
@@ -29,7 +29,7 @@ for _, row in df.iterrows():
         continue
 
     try:
-        # matriz 360x360
+        # 360x360 matrix
         R = np.loadtxt(txt)
 
         # Fisher z

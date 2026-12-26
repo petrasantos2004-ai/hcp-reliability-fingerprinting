@@ -5,9 +5,9 @@ import pandas as pd
 # -------------------------
 # paths
 # -------------------------
-WB = r"C:\Users\petra\Downloads\workbench-windows64-v2.1.0\workbench\bin_windows64\wb_command.exe"
+WB = os.environ.get("WB_COMMAND", "wb_command")
 
-ATLAS = r"C:\Users\petra\Downloads\Q1-Q6_RelatedValidation210.CorticalAreas_dil_Final_Final_Areas_Group_Colors.32k_fs_LR.dlabel.nii"
+ATLAS = os.environ["GLASSER_DLABEL"]  # Glasser 360 .dlabel.nii file
 
 AUDIT_CSV = r"hcp_run_audit.csv"  # assumes you are running from same folder where csv is
 
